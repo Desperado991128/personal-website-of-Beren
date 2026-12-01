@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SY眼动LLM研究日报 - 2026-12-01</title>
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script type="text/x-mathjax-config">
+        MathJax.Hub.Config({
+            tex2jax: {inlineMath: [['\\(','\\)']], displayMath: [['\\[','\\]']]}
+        });
+    </script>
+    <style>
+        body {
+            font-family: 'Palatino Linotype', 'Book Antiqua', Palatino, serif;
+            line-height: 1.6;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            color: #333;
+            font-size: 18px;
+        }
+        header {
+            margin-bottom: 2rem;
+            border-bottom: 1px solid #eaecef;
+        }
+        .site-title {
+            font-family: 'Palatino Linotype', 'Book Antiqua', Palatino, serif;
+            font-size: 2em;
+            margin-bottom: 0.5em;
+        }
+        nav ul {
+            display: flex;
+            list-style: none;
+            padding: 0;
+            margin: 1rem 0;
+        }
+        nav ul li {
+            margin-right: 1.5rem;
+        }
+        nav ul li a {
+            text-decoration: none;
+            color: #0366d6;
+            font-weight: 600;
+        }
+        nav ul li a:hover {
+            text-decoration: underline;
+        }
+        .container {
+            width: 100%;
+            max-width: 800px;
+        }
+        h1 {
+            font-family: 'Palatino Linotype', 'Book Antiqua', Palatino, serif;
+            font-size: 2.4em;
+            margin-bottom: 0.5em;
+            line-height: 1.2;
+        }
+        h2 {
+            font-family: 'Palatino Linotype', 'Book Antiqua', Palatino, serif;
+            font-size: 1.8em;
+            margin-top: 1.5em;
+            margin-bottom: 0.75em;
+            border-bottom: 1px solid #eaecef;
+            padding-bottom: 0.3em;
+        }
+        h3 {
+            font-family: 'Palatino Linotype', 'Book Antiqua', Palatino, serif;
+            font-size: 1.5em;
+            margin-top: 1.2em;
+            margin-bottom: 0.6em;
+        }
+        h4 {
+            font-family: 'Palatino Linotype', 'Book Antiqua', Palatino, serif;
+            font-size: 1.2em;
+            margin-top: 1em;
+            margin-bottom: 0.5em;
+        }
+        p {
+            margin: 1em 0;
+        }
+        code {
+            font-family: Consolas, Monaco, 'Andale Mono', 'Ubuntu Mono', monospace;
+            background: #f6f8fa;
+            padding: 0.2em 0.4em;
+            border-radius: 3px;
+            font-size: 0.9em;
+        }
+        pre {
+            background: #f6f8fa;
+            padding: 16px;
+            border-radius: 6px;
+            overflow: auto;
+            font-size: 0.9em;
+        }
+        blockquote {
+            margin: 1em 0;
+            padding: 0 1em;
+            color: #6a737d;
+            border-left: 0.25em solid #dfe2e5;
+        }
+        img {
+            max-width: 100%;
+            height: auto;
+            display: block;
+            margin: 1.5em auto;
+        }
+        .meta {
+            color: #6a737d;
+            font-size: 0.9em;
+            margin-bottom: 2em;
+        }
+        .post-meta {
+            color: #6a737d;
+            font-size: 0.9em;
+            margin-bottom: 2em;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        /* SY Profile specific styling - green tint */
+        .label {
+            background-color: #e6f4ea;
+            color: #137333;
+            padding: 0.2em 0.6em;
+            border-radius: 3px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+        .figure-caption {
+            text-align: center;
+            color: #666;
+            font-size: 0.9em;
+            margin-top: -1em;
+            margin-bottom: 2em;
+        }
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin: 1.5em 0;
+        }
+        th, td {
+            border: 1px solid #dfe2e5;
+            padding: 8px 12px;
+            text-align: left;
+        }
+        th {
+            background-color: #f6f8fa;
+        }
+        tr:nth-child(even) {
+            background-color: #f6f8fa;
+        }
+        #table-of-contents {
+            background-color: #f0f7f0;
+            padding: 1.5rem;
+            border-radius: 5px;
+            margin: 2rem 0;
+            border-left: 4px solid #137333;
+        }
+        #table-of-contents h3 {
+            margin-top: 0;
+            margin-bottom: 1rem;
+            color: #137333;
+        }
+        #table-of-contents ol, #table-of-contents ul {
+            margin-bottom: 0;
+        }
+        #table-of-contents a {
+            text-decoration: none;
+            color: #0366d6;
+        }
+        #table-of-contents a:hover {
+            text-decoration: underline;
+        }
+        .post-content {
+            margin-top: 2rem;
+        }
+        .paper-entry {
+            margin-bottom: 2.5rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid #eaecef;
+        }
+        .paper-entry:last-child {
+            border-bottom: none;
+        }
+        .paper-title {
+            font-size: 1.3em;
+            margin-bottom: 0.5em;
+        }
+        .paper-title a {
+            color: #0366d6;
+            text-decoration: none;
+        }
+        .paper-title a:hover {
+            text-decoration: underline;
+        }
+        .paper-meta {
+            color: #6a737d;
+            font-size: 0.9em;
+            margin-bottom: 1em;
+        }
+        .paper-topics {
+            display: inline-flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+        /* SY Profile topic tags - green tint */
+        .topic-tag {
+            background-color: #e6f4ea;
+            color: #137333;
+            padding: 0.2em 0.6em;
+            border-radius: 3px;
+            font-size: 0.85em;
+        }
+        footer {
+            margin-top: 3rem;
+            padding-top: 1rem;
+            border-top: 1px solid #eaecef;
+            font-size: 0.9em;
+            color: #6a737d;
+        }
+        @media (max-width: 768px) {
+            body {
+                padding: 15px;
+            }
+            h1 {
+                font-size: 2em;
+            }
+            h2 {
+                font-size: 1.6em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1 class="site-title">Beren's Blog</h1>
+            <nav>
+                <ul>
+                  <li><a href="../index.html">Home</a></li>
+                  <li><a href="../blog.html">Blog</a></li>
+                  <li><a href="../gallery.html">Gallery</a></li>
+                  <li><a href="../about.html">About</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <article class="blog-post">
+            <h2 class="post-title">SY眼动LLM研究日报</h2>
+            <div class="post-meta">
+                <span class="date">December 01, 2026</span>
+                <span class="author">SY</span>
+                <span class="label">眼动LLM研究</span>
+            </div>
+
+            <div id="table-of-contents">
+              <h3>目录</h3>
+              <ol>
+                <li><a href="#daily-concept">每日概念</a></li>
+                <li><a href="#papers">论文摘要</a></li>
+                <li><a href="#references">参考链接</a></li>
+              </ol>
+            </div>
+
+            <div class="post-content">
+                <p>以下是 2026年12月01日 精选的眼动追踪与LLM交叉研究论文摘要。</p>
+
+                <h2 id="daily-concept">每日概念: Gaze patterns in human-AI interaction</h2>
+                <p>1. <strong>概念定义</strong><br>
+ Gaze patterns in human-AI interaction refer to the visual patterns formed by the eye movements of individuals during their engagement with artificial intelligence systems. These patterns are used to infer user intentions, preferences, and cognitive processes.</p>
+
+<p>2. <strong>核心原理</strong><br>
+ The core principle involves capturing and analyzing the temporal and spatial sequences of eye movements during human-computer interaction. This is often represented by the following mathematical model:<br>
+ \[<br>
+   GazePattern = f(EyeMovements, ContextualInformation)<br>
+   \]<br>
+ Here, \(EyeMovements\) represents the sequence of eye positions over time, and \(ContextualInformation\) includes factors such as task type, user profile, and system feedback. The function \(f\) models the mapping from eye movements to gaze patterns.</p>
+
+<p>3. <strong>研究意义</strong><br>
+ Studying gaze patterns in human-AI interaction is significant for improving the design and performance of AI systems. It enables the development of more intuitive and efficient interfaces, enhances user experience, and provides insights into user cognition. In the intersection of eye-tracking and language models (LLMs), it aids in creating more personalized and context-aware AI assistants.</p>
+
+<p>4. <strong>关键洞见</strong><br>
+ A key insight is that gaze patterns can serve as a rich source of information for understanding user behavior and preferences, which can be leveraged to enhance the effectiveness of AI/LLM-based systems.</p>
+
+                <h2 id="papers">论文摘要</h2>
+
+                <div class="paper-entry" id="paper-1">
+                    <h3 class="paper-title">
+                        <a href="https://arxiv.org/pdf/2611.31989v1" target="_blank">Reconstructing Natural Images from Brain Activity during Natural Vision</a>
+                    </h3>
+                    <div class="paper-meta">
+                        <strong>作者:</strong> Tejasvi Kothapalli, Ryan Ressmeyer, Declan Rowley et al.<br>
+                        <strong>arXiv:</strong> <a href="https://arxiv.org/abs/2611.31989v1" target="_blank">2611.31989v1</a>
+                    </div>
+                    <div class="paper-topics">
+                    </div>
+
+                    <h4>摘要</h4>
+                    <p>1. <strong>研究问题</strong><br>
+ 这篇论文旨在解决从大脑活动重建自然图像的问题，核心研究问题是如何从大脑在自然视觉过程中的活动重建出完整的自然图像。</p>
+
+<p>2. <strong>研究定位</strong><br>
+ 现有的图像重建研究通常要求被试保持眼睛静止，而这与实际中灵长类动物不断移动眼睛的视觉过程不符。该研究填补了这一空白，提供了在灵长类动物自由观察静态自然场景时，从神经活动中重建图像的框架。</p>
+
+<p>3. <strong>核心贡献</strong><br>
+ 论文的主要贡献是提出了一个从神经活动中重建图像的新框架，该框架能够处理灵长类动物在自然场景中的自由眼动。创新之处在于结合了深度学习技术和眼动追踪数据，实现了从脑活动到自然图像的高质量重建。</p>
+
+<p>4. <strong>方法概述</strong><br>
+ 论文采用了一种结合深度学习的方法，通过记录猴子的LGN和V1区域的神经活动，并利用眼动信息，将神经放电活动和眼动数据转换为可用于重建图像的token。这些token随后被输入到transformer和扩散模型中，以重建完整的场景。</p>
+
+<p>5. <strong>局限与不足</strong><br>
+ 该研究依赖于实验动物的数据，可能无法完全代表人类的大脑活动。此外，重建图像的质量受限于神经证据的积累量、眼动追踪的准确性以及图像先验的选择。</p>
+
+<p>6. <strong>评价与思考</strong><br>
+ 这项工作在自然图像重建方面取得了显著的进展，通过结合眼动追踪和深度学习技术，实现了从大脑活动到自然图像的高质量重建。然而，由于实验的局限性，该方法在实际应用中可能需要进一步的研究和验证。</p>
+                </div>
+                <div class="paper-entry" id="paper-2">
+                    <h3 class="paper-title">
+                        <a href="https://arxiv.org/pdf/2611.25970v1" target="_blank">The Depth of a Prediction: Where Language Models Resolve a Word Predicts Human Reading Time</a>
+                    </h3>
+                    <div class="paper-meta">
+                        <strong>作者:</strong> Donato Riccio, Fabrizio Maturo<br>
+                        <strong>arXiv:</strong> <a href="https://arxiv.org/abs/2611.25970v1" target="_blank">2611.25970v1</a>
+                    </div>
+                    <div class="paper-topics">
+                    </div>
+
+                    <h4>摘要</h4>
+                    <p>1. <strong>研究问题</strong><br>
+ 这篇论文旨在探究语言模型预测的深度与人类阅读时间之间的关系，核心研究问题是：语言模型在哪个层次上解析一个单词能够准确预测人类阅读该单词所需的时间？</p>
+
+<p>2. <strong>研究定位</strong><br>
+ 该研究定位在眼动追踪和语言模型（LLM）领域，填补了现有研究中关于LLM预测深度与人类阅读行为之间关系的空白。</p>
+
+<p>3. <strong>核心贡献</strong><br>
+ 论文的主要贡献在于发现语言模型解析单词的深度可以预测人类阅读时间，并提出了一种基于层间预测深度的阅读时间预测方法。该方法通过分析LLM在不同层的预测，总结出层间预测深度的变化，从而提高阅读时间预测的准确性。</p>
+
+<p>4. <strong>方法概述</strong><br>
+ 论文采用眼动追踪和自选速度阅读数据集，结合GPT-2、OPT和Pythia等语言模型，通过分析模型在不同层的预测和人类阅读时间，提出了一种基于层间预测深度的阅读时间预测方法。</p>
+
+<p>5. <strong>局限与不足</strong><br>
+ 该研究存在以下局限：首先，数据集主要来自英语，可能不适用于其他语言；其次，研究仅使用了三种语言模型，可能存在模型适用性局限；最后，研究未考虑不同阅读者之间的个体差异。</p>
+
+<p>6. <strong>评价与思考</strong><br>
+ 这项工作具有一定的创新性和实用价值，为LLM在阅读时间预测领域的应用提供了新的思路。然而，研究方法在数据集和模型选择上存在局限性，未来研究可考虑更多语言和数据集，以及探索不同阅读者个体差异对阅读时间预测的影响。</p>
+                </div>
+                <div class="paper-entry" id="paper-3">
+                    <h3 class="paper-title">
+                        <a href="https://arxiv.org/pdf/2611.25771v1" target="_blank">Driver Gaze Target Identification via Gaze Estimation and Structured Driving Scene Understanding</a>
+                    </h3>
+                    <div class="paper-meta">
+                        <strong>作者:</strong> Xinze Cao, Ke Wang, Deyong Guan et al.<br>
+                        <strong>arXiv:</strong> <a href="https://arxiv.org/abs/2611.25771v1" target="_blank">2611.25771v1</a>
+                    </div>
+                    <div class="paper-topics">
+                    </div>
+
+                    <h4>摘要</h4>
+                    <p>1. <strong>研究问题</strong><br>
+ 这篇论文旨在解决在智能车辆中如何通过眼动追踪技术识别驾驶员的注视目标，从而提供视觉注意力监测的对象级信息。核心研究问题是开发一种能够从车内驾驶员图像和前视道路图像中识别出对象或区域级注视目标的方法。</p>
+
+<p>2. <strong>研究定位</strong><br>
+ 这项工作在现有文献中定位为对眼动追踪和智能驾驶领域的研究贡献。它填补了当前眼动追踪技术中注视目标识别的空白，特别是在复杂驾驶场景中的识别问题。</p>
+
+<p>3. <strong>核心贡献</strong><br>
+ 论文的主要贡献是提出了一种模块化框架，该框架能够从同步的车内驾驶员图像和前视道路图像中识别对象或区域级的注视目标。框架的创新之处在于结合了视觉Transformer、掩码自动编码器、头部姿态条件化以及结构化场景理解等技术。</p>
+
+<p>4. <strong>方法概述</strong><br>
+ 论文提出的方法包括四个主要组件：MFGaze（结合预训练的Vision Transformer和掩码自动编码器，通过特征线性调制实现头部姿态条件化）；全景场景理解（构建结构化候选集）；多项式岭回归（将注视特征映射到二维场景图像坐标）；以及熵驱动的目标推断（自适应融合边界距离几何与类别级语义先验）。</p>
+
+<p>5. <strong>局限与不足</strong><br>
+ 该框架的局限性在于需要同步的车内和前视图像数据，这可能在实际应用中难以获取。此外，尽管MFGaze在比较方法中具有最低的平均角度误差，但其在不同数据集上的泛化能力仍有待进一步验证。</p>
+
+<p>6. <strong>评价与思考</strong><br>
+ 这项工作对眼动追踪在智能驾驶中的应用具有显著意义，其提出的框架在实验室实验中取得了较高的识别准确率。然而，其性能依赖于高质量的数据和复杂的预处理步骤，这在实际应用中可能是一个挑战。此外，该框架的泛化能力需要更多数据集的验证。</p>
+                </div>
+                <div class="paper-entry" id="paper-4">
+                    <h3 class="paper-title">
+                        <a href="https://arxiv.org/pdf/2611.25508v1" target="_blank">Persona Lenses: What Makes a Vision-Language Model See Through Its Persona&#39;s Eyes?</a>
+                    </h3>
+                    <div class="paper-meta">
+                        <strong>作者:</strong> Yoonho Shin<br>
+                        <strong>arXiv:</strong> <a href="https://arxiv.org/abs/2611.25508v1" target="_blank">2611.25508v1</a>
+                    </div>
+                    <div class="paper-topics">
+                    </div>
+
+                    <h4>摘要</h4>
+                    <p>1. <strong>研究问题</strong><br>
+ 这篇论文旨在解决视觉语言模型在模拟用户在网页上的视线时，如何更准确地反映不同角色（persona）的视角。核心研究问题是：如何让视觉语言模型能够更精确地通过不同角色的“眼睛”来“看”。</p>
+
+<p>2. <strong>研究定位</strong><br>
+ 这项工作定位在视觉语言模型（Vision-Language Models）和眼动追踪（Eye-tracking）领域，旨在提高模型在模拟用户视线时的准确性。它填补了现有视觉语言模型在处理不同角色视角时的不足。</p>
+
+<p>3. <strong>核心贡献</strong><br>
+ 论文的主要贡献是提出了“角色镜头”（persona lenses）的概念，包括文本镜头、像素镜头和权重镜头，以增强视觉语言模型在模拟角色视线时的效果。这些镜头能够提高模型对不同角色视角的模拟准确性。</p>
+
+<p>4. <strong>方法概述</strong><br>
+ 论文提出了三种角色镜头：文本镜头（通过两步提示让模型先写出角色会看的内容）、像素镜头（在匹配角色兴趣的区域打标记）和权重镜头（通过停留奖励来控制视线扫描的自然性）。实验使用Qwen3-VL和Qwen3.5-9B模型在生成和实时网页上进行测试。</p>
+
+<p>5. <strong>局限与不足</strong><br>
+ 文本镜头虽然能有效分离角色，但对角色属性变化不敏感；像素镜头在角色兴趣分离上效果一般，但不受无关属性影响；权重镜头在小型模型上有效，但大型模型需使用基础提示即可分离角色。此外，这些镜头的使用可能增加模型复杂性和计算成本。</p>
+
+<p>6. <strong>评价与思考</strong><br>
+ 这项工作为视觉语言模型在角色视角模拟方面提供了新的思路，具有一定的创新性。然而，在实际应用中，模型复杂性和成本问题可能成为限制因素。此外，如何进一步优化不同镜头的适应性，以及如何在实际场景中更有效地应用这些镜头，还有待进一步研究。</p>
+                </div>
+                <div class="paper-entry" id="paper-5">
+                    <h3 class="paper-title">
+                        <a href="https://arxiv.org/pdf/2611.23209v1" target="_blank">Learning Grounded Reasoning from Human Gaze</a>
+                    </h3>
+                    <div class="paper-meta">
+                        <strong>作者:</strong> Gabriel Sarch, Declan Campbell, Nicholas Budny et al.<br>
+                        <strong>arXiv:</strong> <a href="https://arxiv.org/abs/2611.23209v1" target="_blank">2611.23209v1</a>
+                    </div>
+                    <div class="paper-topics">
+                    </div>
+
+                    <h4>摘要</h4>
+                    <p>1. <strong>研究问题</strong><br>
+ 这篇论文旨在解决如何有效地利用人类眼动数据来提升视觉语言模型（VLMs）中的视觉推理能力，同时保持与人类行为的一致性。核心研究问题是：如何从人类眼动数据中学习到有意义的视觉推理，并将其应用于VLMs。</p>
+
+<p>2. <strong>研究定位</strong><br>
+ 这项工作定位在眼动追踪和视觉语言模型领域，填补了现有研究中关于如何从人类眼动数据中提取有用信息，并指导VLMs进行视觉推理的空白。</p>
+
+<p>3. <strong>核心贡献</strong><br>
+ 论文的主要贡献是提出了GGR（Gaze-Guided Reasoner）模型，该模型通过利用人类眼动数据作为先验知识，显著提升了VLMs的视觉推理能力，同时保持了与人类行为的良好一致性。创新之处在于通过强化学习进一步优化了模型，即使在没有眼动监督的情况下，也能提升任务准确率、眼动对齐和视觉基础质量。</p>
+
+<p>4. <strong>方法概述</strong><br>
+ 论文采用了收集大量人类眼动数据的方法，并在不同的视觉推理任务上训练了基于眼动引导的推理模型。通过在图表理解、视觉搜索和计数等任务上的评估，验证了人类眼动数据在指导视觉推理方面的有效性。</p>
+
+<p>5. <strong>局限与不足</strong><br>
+ 论文的局限性包括对眼动数据的依赖性，以及可能存在的眼动噪声和冗余问题。此外，尽管强化学习提升了模型性能，但该方法的泛化能力仍有待进一步验证。</p>
+
+<p>6. <strong>评价与思考</strong><br>
+ 这项工作在眼动追踪和视觉语言模型领域具有显著的创新性和实用价值。其提出的GGR模型有效地利用了人类眼动数据，提升了VLMs的视觉推理能力。然而，模型对眼动数据的依赖性和潜在的噪声问题需要进一步研究解决。</p>
+                </div>
+
+                <hr>
+
+                <h3 id="references">参考链接</h3>
+                <ul>
+                    <li><a href="https://arxiv.org/abs/2611.31989v1" target="_blank">Reconstructing Natural Images from Brain Activity during Natural Vision</a></li>
+                    <li><a href="https://arxiv.org/abs/2611.25970v1" target="_blank">The Depth of a Prediction: Where Language Models Resolve a Word Predicts Human Reading Time</a></li>
+                    <li><a href="https://arxiv.org/abs/2611.25771v1" target="_blank">Driver Gaze Target Identification via Gaze Estimation and Structured Driving Scene Understanding</a></li>
+                    <li><a href="https://arxiv.org/abs/2611.25508v1" target="_blank">Persona Lenses: What Makes a Vision-Language Model See Through Its Persona&#39;s Eyes?</a></li>
+                    <li><a href="https://arxiv.org/abs/2611.23209v1" target="_blank">Learning Grounded Reasoning from Human Gaze</a></li>
+                </ul>
+
+                <p><em>欢迎讨论和反馈。感谢阅读!</em></p>
+            </div>
+        </article>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 SY. All rights reserved. | Gaze/LLM Research Daily Review</p>
+        </div>
+    </footer>
+</body>
+</html>
