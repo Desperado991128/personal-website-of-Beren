@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SY眼动LLM研究日报 - 2026-12-19</title>
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script type="text/x-mathjax-config">
+        MathJax.Hub.Config({
+            tex2jax: {inlineMath: [['\\(','\\)']], displayMath: [['\\[','\\]']]}
+        });
+    </script>
+    <style>
+        body {
+            font-family: 'Palatino Linotype', 'Book Antiqua', Palatino, serif;
+            line-height: 1.6;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            color: #333;
+            font-size: 18px;
+        }
+        header {
+            margin-bottom: 2rem;
+            border-bottom: 1px solid #eaecef;
+        }
+        .site-title {
+            font-family: 'Palatino Linotype', 'Book Antiqua', Palatino, serif;
+            font-size: 2em;
+            margin-bottom: 0.5em;
+        }
+        nav ul {
+            display: flex;
+            list-style: none;
+            padding: 0;
+            margin: 1rem 0;
+        }
+        nav ul li {
+            margin-right: 1.5rem;
+        }
+        nav ul li a {
+            text-decoration: none;
+            color: #0366d6;
+            font-weight: 600;
+        }
+        nav ul li a:hover {
+            text-decoration: underline;
+        }
+        .container {
+            width: 100%;
+            max-width: 800px;
+        }
+        h1 {
+            font-family: 'Palatino Linotype', 'Book Antiqua', Palatino, serif;
+            font-size: 2.4em;
+            margin-bottom: 0.5em;
+            line-height: 1.2;
+        }
+        h2 {
+            font-family: 'Palatino Linotype', 'Book Antiqua', Palatino, serif;
+            font-size: 1.8em;
+            margin-top: 1.5em;
+            margin-bottom: 0.75em;
+            border-bottom: 1px solid #eaecef;
+            padding-bottom: 0.3em;
+        }
+        h3 {
+            font-family: 'Palatino Linotype', 'Book Antiqua', Palatino, serif;
+            font-size: 1.5em;
+            margin-top: 1.2em;
+            margin-bottom: 0.6em;
+        }
+        h4 {
+            font-family: 'Palatino Linotype', 'Book Antiqua', Palatino, serif;
+            font-size: 1.2em;
+            margin-top: 1em;
+            margin-bottom: 0.5em;
+        }
+        p {
+            margin: 1em 0;
+        }
+        code {
+            font-family: Consolas, Monaco, 'Andale Mono', 'Ubuntu Mono', monospace;
+            background: #f6f8fa;
+            padding: 0.2em 0.4em;
+            border-radius: 3px;
+            font-size: 0.9em;
+        }
+        pre {
+            background: #f6f8fa;
+            padding: 16px;
+            border-radius: 6px;
+            overflow: auto;
+            font-size: 0.9em;
+        }
+        blockquote {
+            margin: 1em 0;
+            padding: 0 1em;
+            color: #6a737d;
+            border-left: 0.25em solid #dfe2e5;
+        }
+        img {
+            max-width: 100%;
+            height: auto;
+            display: block;
+            margin: 1.5em auto;
+        }
+        .meta {
+            color: #6a737d;
+            font-size: 0.9em;
+            margin-bottom: 2em;
+        }
+        .post-meta {
+            color: #6a737d;
+            font-size: 0.9em;
+            margin-bottom: 2em;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        /* SY Profile specific styling - green tint */
+        .label {
+            background-color: #e6f4ea;
+            color: #137333;
+            padding: 0.2em 0.6em;
+            border-radius: 3px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+        .figure-caption {
+            text-align: center;
+            color: #666;
+            font-size: 0.9em;
+            margin-top: -1em;
+            margin-bottom: 2em;
+        }
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin: 1.5em 0;
+        }
+        th, td {
+            border: 1px solid #dfe2e5;
+            padding: 8px 12px;
+            text-align: left;
+        }
+        th {
+            background-color: #f6f8fa;
+        }
+        tr:nth-child(even) {
+            background-color: #f6f8fa;
+        }
+        #table-of-contents {
+            background-color: #f0f7f0;
+            padding: 1.5rem;
+            border-radius: 5px;
+            margin: 2rem 0;
+            border-left: 4px solid #137333;
+        }
+        #table-of-contents h3 {
+            margin-top: 0;
+            margin-bottom: 1rem;
+            color: #137333;
+        }
+        #table-of-contents ol, #table-of-contents ul {
+            margin-bottom: 0;
+        }
+        #table-of-contents a {
+            text-decoration: none;
+            color: #0366d6;
+        }
+        #table-of-contents a:hover {
+            text-decoration: underline;
+        }
+        .post-content {
+            margin-top: 2rem;
+        }
+        .paper-entry {
+            margin-bottom: 2.5rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid #eaecef;
+        }
+        .paper-entry:last-child {
+            border-bottom: none;
+        }
+        .paper-title {
+            font-size: 1.3em;
+            margin-bottom: 0.5em;
+        }
+        .paper-title a {
+            color: #0366d6;
+            text-decoration: none;
+        }
+        .paper-title a:hover {
+            text-decoration: underline;
+        }
+        .paper-meta {
+            color: #6a737d;
+            font-size: 0.9em;
+            margin-bottom: 1em;
+        }
+        .paper-topics {
+            display: inline-flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+        /* SY Profile topic tags - green tint */
+        .topic-tag {
+            background-color: #e6f4ea;
+            color: #137333;
+            padding: 0.2em 0.6em;
+            border-radius: 3px;
+            font-size: 0.85em;
+        }
+        footer {
+            margin-top: 3rem;
+            padding-top: 1rem;
+            border-top: 1px solid #eaecef;
+            font-size: 0.9em;
+            color: #6a737d;
+        }
+        @media (max-width: 768px) {
+            body {
+                padding: 15px;
+            }
+            h1 {
+                font-size: 2em;
+            }
+            h2 {
+                font-size: 1.6em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1 class="site-title">Beren's Blog</h1>
+            <nav>
+                <ul>
+                  <li><a href="../index.html">Home</a></li>
+                  <li><a href="../blog.html">Blog</a></li>
+                  <li><a href="../gallery.html">Gallery</a></li>
+                  <li><a href="../about.html">About</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <article class="blog-post">
+            <h2 class="post-title">SY眼动LLM研究日报</h2>
+            <div class="post-meta">
+                <span class="date">December 19, 2026</span>
+                <span class="author">SY</span>
+                <span class="label">眼动LLM研究</span>
+            </div>
+
+            <div id="table-of-contents">
+              <h3>目录</h3>
+              <ol>
+                <li><a href="#daily-concept">每日概念</a></li>
+                <li><a href="#papers">论文摘要</a></li>
+                <li><a href="#references">参考链接</a></li>
+              </ol>
+            </div>
+
+            <div class="post-content">
+                <p>以下是 2026年12月19日 精选的眼动追踪与LLM交叉研究论文摘要。</p>
+
+                <h2 id="daily-concept">每日概念: Fixation detection algorithms</h2>
+                <p>1. <strong>概念定义</strong><br>
+ Fixation detection algorithms是指用于自动识别和分析人类视觉注意力集中点（fixations）的算法。这些算法能够从眼动追踪数据中提取出眼睛在屏幕上的固定注视点，从而了解用户的视觉关注模式。</p>
+
+<p>2. <strong>核心原理</strong><br>
+ Fixation detection algorithms的核心在于识别眼动数据中的短暂静止点。这些算法通常通过分析眼动轨迹的加速度和方向变化来实现。具体来说，它们会寻找眼动轨迹中加速度突然降低、速度接近零的点，这些点可能表示眼睛的注视点。数学上，可以使用以下公式来描述这一过程：<br>
+ \[ \text{fixation\_start} = \{ t \mid \frac{d^2x}{dt^2} \leq \text{threshold} \} \]<br>
+ 其中，\( t \)是时间，\( x \)是眼动轨迹，\( \frac{d^2x}{dt^2} \)是眼动轨迹的二阶导数，表示加速度，而threshold是一个预先设定的阈值。</p>
+
+<p>3. <strong>研究意义</strong><br>
+ 在AI研究中，fixation detection algorithms对于理解用户与界面交互、评估用户注意力以及改进人机交互系统至关重要。特别是在眼动追踪与语言模型（LLM）的交叉领域，这些算法可以帮助分析用户的阅读理解过程，从而优化文本生成和个性化推荐系统。</p>
+
+<p>4. <strong>关键洞见</strong><br>
+ 值得注意的是，fixation detection algorithms的准确性直接影响到眼动追踪研究的有效性。因此，开发鲁棒且高效的算法对于准确捕捉用户的视觉注意力至关重要。</p>
+
+                <h2 id="papers">论文摘要</h2>
+
+                <div class="paper-entry" id="paper-1">
+                    <h3 class="paper-title">
+                        <a href="https://arxiv.org/pdf/2612.04747v1" target="_blank">EgoPVA: When and Where Must We Look? Benchmarking Precise Visual Attention on Egocentric AI Glasses</a>
+                    </h3>
+                    <div class="paper-meta">
+                        <strong>作者:</strong> Yuhong Zhang, Ye Tian, Guanhua Chen et al.<br>
+                        <strong>arXiv:</strong> <a href="https://arxiv.org/abs/2612.04747v1" target="_blank">2612.04747v1</a>
+                    </div>
+                    <div class="paper-topics">
+                    </div>
+
+                    <h4>摘要</h4>
+                    <p>1. <strong>研究问题</strong><br>
+ 这篇论文旨在解决在自拍摄像眼镜中如何精确地定位用户需要集中视觉注意力的时刻和位置的问题。核心研究问题是：在执行日常任务时，如何确定用户何时需要精确视觉注意（PVA）以及该注意力的目标位置。</p>
+
+<p>2. <strong>研究定位</strong><br>
+ 现有自拍摄像眼镜数据集通常标注动作、注视和意图，但缺乏对精确视觉注意力时刻的标注。这项工作填补了这一空白，为自拍摄像眼镜中的精确视觉注意力提供了基准数据集和评估方法。</p>
+
+<p>3. <strong>核心贡献</strong><br>
+ 论文的主要贡献包括构建了一个包含精确视觉注意力事件的基准数据集EgoPVA，并提出了一个用于评估视觉语言模型在精确视觉注意力任务上的性能的基准。创新之处在于对PVA事件的时间边界和目标位置的标注，以及提出了一种基于EEG的PVA分类方法。</p>
+
+<p>4. <strong>方法概述</strong><br>
+ 论文提出了EgoPVA数据集，其中包含同步的视觉、IMU和眼动追踪数据，以及EEG数据。数据集用于三个任务：从视频片段中判断是否需要精确视觉注意力、定位PVA目标以及从EEG中分类PVA和非PVA间隔。论文评估了多种视觉语言模型在这些任务上的表现。</p>
+
+<p>5. <strong>局限与不足</strong><br>
+ EgoPVA数据集的构建需要大量的人工标注，这增加了数据集的收集成本。此外，尽管模型在PVA定位任务上取得了提升，但仍然存在一定的误差。另外，论文中提出的基于EEG的PVA分类方法可能受到个体差异的影响。</p>
+
+<p>6. <strong>评价与思考</strong><br>
+ EgoPVA数据集为研究自拍摄像眼镜中的精确视觉注意力提供了宝贵的资源，有助于推动相关领域的研究。论文提出的评估方法对于视觉语言模型在PVA任务上的性能评估具有重要意义。然而，数据集的构建成本较高，且模型在定位精度上仍有提升空间。</p>
+                </div>
+                <div class="paper-entry" id="paper-2">
+                    <h3 class="paper-title">
+                        <a href="https://arxiv.org/pdf/2612.12258v1" target="_blank">Gaze as Images: Evaluating Frozen Vision-Language Encoders for Distinguishing Autism Subgroups by IQ</a>
+                    </h3>
+                    <div class="paper-meta">
+                        <strong>作者:</strong> Targol Bakhtiarvand, Jugal Kalita, Pamela Ventola† et al.<br>
+                        <strong>arXiv:</strong> <a href="https://arxiv.org/abs/2612.12258v1" target="_blank">2612.12258v1</a>
+                    </div>
+                    <div class="paper-topics">
+                    </div>
+
+                    <h4>摘要</h4>
+                    <p>1. <strong>研究问题</strong><br>
+ 这篇论文旨在探究是否可以通过冻结的语言对齐图像编码器来表征不同智力功能群体之间的渲染注视，并评估这种方法在区分自闭症亚组时的有效性。</p>
+
+<p>2. <strong>研究定位</strong><br>
+ 该研究填补了现有自闭症眼动追踪分类器依赖于数据集大小、记录地点、年龄和数据质量，而非注视本身的空白。它探索了冻结的视觉-语言模型在自闭症亚组区分中的应用潜力。</p>
+
+<p>3. <strong>核心贡献</strong><br>
+ 主要贡献包括：通过使用冻结的视觉-语言模型（如Qwen2.5-VL、CLIP ViT-L/14、DINOv2、ResNet-50）将注视转换为热图并嵌入编码器，实现了对自闭症亚组的区分；发现冻结图像编码器是注视的一个有希望的、低成本的表征方式，且7B视觉-语言模型似乎并非必要。</p>
+
+<p>4. <strong>方法概述</strong><br>
+ 研究采用了眼动追踪技术记录注视数据，将每个试验的注视转换为热图，并使用冻结的图像编码器进行嵌入。然后，通过线性探针区分典型发展儿童、智商≥85的自闭症儿童和智商<85的自闭症儿童，并在儿童水平重复交叉验证下评估模型性能。</p>
+
+<p>5. <strong>局限与不足</strong><br>
+ 研究中存在一些局限性，如样本量较小（131名儿童），且AUROC并未显著区分编码器与地点捷径；此外，该模型在特定地点的泛化能力有限。</p>
+
+<p>6. <strong>评价与思考</strong><br>
+ 这项工作为自闭症亚组的区分提供了一种新颖的方法，冻结图像编码器展现出作为注视表征的潜力。然而，研究样本量较小且泛化能力有限，需要进一步研究以验证其在大规模数据集上的表现。</p>
+                </div>
+                <div class="paper-entry" id="paper-3">
+                    <h3 class="paper-title">
+                        <a href="https://arxiv.org/pdf/2612.03463v1" target="_blank">A dataset of hand and head kinematics, eye-tracking, and task progress during tea preparation in VR</a>
+                    </h3>
+                    <div class="paper-meta">
+                        <strong>作者:</strong> J. Rominger, A. Pourmo, J. Gaus et al.<br>
+                        <strong>arXiv:</strong> <a href="https://arxiv.org/abs/2612.03463v1" target="_blank">2612.03463v1</a>
+                    </div>
+                    <div class="paper-topics">
+                    </div>
+
+                    <h4>摘要</h4>
+                    <p>1. <strong>研究问题</strong><br>
+ 这篇论文旨在解决如何理解和分析头部、手部、视线与场景之间的相互作用，这对于意图检测、运动规划和人机交互等应用至关重要。核心研究问题是缺乏能够支持这些应用的多模态深度数据和受控环境。</p>
+
+<p>2. <strong>研究定位</strong><br>
+ 在现有文献中，这项工作填补了在虚拟现实（VR）中收集同步的手部、头部、视线和任务跟踪数据的多模态数据集的空白。它为研究意图检测、运动规划、VR中的任务规划和手-物体交互等领域提供了重要的数据资源。</p>
+
+<p>3. <strong>核心贡献</strong><br>
+ 论文的主要贡献是提出了TEAPOT，一个开源数据集，它通过虚拟现实技术收集了45名参与者进行茶艺制作任务的同步手部、头部、视线和任务跟踪数据。其创新之处在于利用VR的精确跟踪能力，实现了对象-手部和对象-视线交互的清晰标注。</p>
+
+<p>4. <strong>方法概述</strong><br>
+ 论文提出了TEAPOT数据集，通过多中心方法收集数据，利用VR技术同步记录手部、头部、视线和任务进度信息。数据集通过随机森林模型进行意图检测，展示了结合视线和任务状态数据可以提升预测准确率。</p>
+
+<p>5. <strong>局限与不足</strong><br>
+ 这项工作可能存在局限性，如数据集仅限于特定任务（茶艺制作）和参与者数量有限。此外，VR环境可能限制了一般化到其他任务或现实世界场景的能力。</p>
+
+<p>6. <strong>评价与思考</strong><br>
+ TEAPOT数据集为多模态研究提供了宝贵资源，对于理解和提升人机交互领域的研究具有重要意义。然而，数据集的特定任务性质和有限样本可能限制了其通用性。此外，眼动追踪和任务进度数据的结合为LLM在意图识别和决策过程中的应用提供了新的视角。</p>
+                </div>
+                <div class="paper-entry" id="paper-4">
+                    <h3 class="paper-title">
+                        <a href="https://arxiv.org/pdf/2612.02967v2" target="_blank">A Multimodal Dataset of Academic Writing Under Generative AI, Human-teacher and Rule-based Analytics Support</a>
+                    </h3>
+                    <div class="paper-meta">
+                        <strong>作者:</strong> Xinyu Li, Luzhen Tang, Mengyu Xia et al.<br>
+                        <strong>arXiv:</strong> <a href="https://arxiv.org/abs/2612.02967v2" target="_blank">2612.02967v2</a>
+                    </div>
+                    <div class="paper-topics">
+                    </div>
+
+                    <h4>摘要</h4>
+                    <p>1. <strong>研究问题</strong><br>
+ 这篇论文旨在探究在生成式人工智能（GenAI）辅助下，学生如何进行自我调节学习（SRL）以及如何通过眼动追踪和语言模型（LLM）技术来分析这些学习过程。核心研究问题是：在GenAI、人类教师和基于规则的写作分析支持下，学生的学术写作如何进行自我调节学习。</p>
+
+<p>2. <strong>研究定位</strong><br>
+ 该研究填补了现有关于人工智能在教育中应用，尤其是自我调节学习过程的实证研究空白。它将眼动追踪和LLM技术应用于学术写作领域，为理解学生在使用AI辅助下的学习行为提供了新的视角。</p>
+
+<p>3. <strong>核心贡献</strong><br>
+ 主要贡献包括构建了一个包含多种模态数据的学术写作数据集，该数据集包括平台行为追踪、学生与AI的问答对、学生与教师的沟通记录、写作初稿和修订稿、问卷调查、评分标准以及眼动追踪和生理行为记录。创新之处在于通过多模态数据分析，提供了对SRL过程和AI辅助下写作行为的深入理解。</p>
+
+<p>4. <strong>方法概述</strong><br>
+ 研究方法包括收集117名大学生在完成阅读与写作任务时与GPT-4、人类教师、写作分析或无额外支持下的交互数据。数据收集包括平台行为事件、问答对、沟通记录、写作初稿和修订稿、问卷调查、评分、访谈和眼动追踪记录。</p>
+
+<p>5. <strong>局限与不足</strong><br>
+ 该研究的局限性包括样本量相对较小，且仅限于大学水平的学生。此外，研究主要关注学术写作，可能不适用于其他类型的学术任务或不同教育水平的学生。潜在不足还包括对AI辅助学习效果的评价可能过于简化。</p>
+
+<p>6. <strong>评价与思考</strong><br>
+ 这项工作对AI辅助学习的研究具有重要意义，其多模态数据集为后续研究提供了宝贵资源。优点在于其全面的数据收集和分析方法。然而，研究结果的普适性有待进一步验证，且在推广到不同教育环境和学生群体时需谨慎。</p>
+                </div>
+                <div class="paper-entry" id="paper-5">
+                    <h3 class="paper-title">
+                        <a href="https://arxiv.org/pdf/2611.31989v1" target="_blank">Reconstructing Natural Images from Brain Activity during Natural Vision</a>
+                    </h3>
+                    <div class="paper-meta">
+                        <strong>作者:</strong> Tejasvi Kothapalli, Ryan Ressmeyer, Declan Rowley et al.<br>
+                        <strong>arXiv:</strong> <a href="https://arxiv.org/abs/2611.31989v1" target="_blank">2611.31989v1</a>
+                    </div>
+                    <div class="paper-topics">
+                    </div>
+
+                    <h4>摘要</h4>
+                    <p>1. <strong>研究问题</strong><br>
+ 这篇论文旨在解决从大脑活动重建自然图像的问题，核心研究问题是如何从非静止状态下的眼动神经活动中恢复出完整的自然场景图像。</p>
+
+<p>2. <strong>研究定位</strong><br>
+ 该工作填补了现有从大脑活动重建图像研究中对眼动和自然场景处理的空白。以往的研究通常在眼睛静止的条件下进行，而这项工作则关注于非静止条件下的眼动神经活动。</p>
+
+<p>3. <strong>核心贡献</strong><br>
+ 论文的主要贡献在于提出了一种能够从自由观看自然场景时的神经活动重建图像的新框架，结合了传统的线性方法和现代的深度学习技术。该方法在自然图像重建方面实现了新的突破。</p>
+
+<p>4. <strong>方法概述</strong><br>
+ 论文采用了一种多阶段的方法：首先记录猴子在观看静态自然场景时的LGN和V1区域的神经活动，然后结合眼动数据和深度学习模型进行图像重建。具体过程包括使用深度学习解码器对神经元放电和眼动数据进行编码，并通过transformer和扩散模型重建场景。</p>
+
+<p>5. <strong>局限与不足</strong><br>
+ 该方法的局限性包括对眼动追踪的准确性要求较高，以及依赖于特定的图像先验。此外，深度学习模型可能需要大量的数据训练，并且可能存在过拟合的风险。</p>
+
+<p>6. <strong>评价与思考</strong><br>
+ 这项工作在自然图像重建方面取得了显著的进步，特别是在眼动追踪和LLM的结合上。其创新性和实用性值得肯定，但同时也需要进一步研究以优化眼动追踪的准确性和深度学习模型的泛化能力。</p>
+                </div>
+
+                <hr>
+
+                <h3 id="references">参考链接</h3>
+                <ul>
+                    <li><a href="https://arxiv.org/abs/2612.04747v1" target="_blank">EgoPVA: When and Where Must We Look? Benchmarking Precise Visual Attention on Egocentric AI Glasses</a></li>
+                    <li><a href="https://arxiv.org/abs/2612.12258v1" target="_blank">Gaze as Images: Evaluating Frozen Vision-Language Encoders for Distinguishing Autism Subgroups by IQ</a></li>
+                    <li><a href="https://arxiv.org/abs/2612.03463v1" target="_blank">A dataset of hand and head kinematics, eye-tracking, and task progress during tea preparation in VR</a></li>
+                    <li><a href="https://arxiv.org/abs/2612.02967v2" target="_blank">A Multimodal Dataset of Academic Writing Under Generative AI, Human-teacher and Rule-based Analytics Support</a></li>
+                    <li><a href="https://arxiv.org/abs/2611.31989v1" target="_blank">Reconstructing Natural Images from Brain Activity during Natural Vision</a></li>
+                </ul>
+
+                <p><em>欢迎讨论和反馈。感谢阅读!</em></p>
+            </div>
+        </article>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 SY. All rights reserved. | Gaze/LLM Research Daily Review</p>
+        </div>
+    </footer>
+</body>
+</html>
