@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SY眼动LLM研究日报 - 2026-12-29</title>
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script type="text/x-mathjax-config">
+        MathJax.Hub.Config({
+            tex2jax: {inlineMath: [['\\(','\\)']], displayMath: [['\\[','\\]']]}
+        });
+    </script>
+    <style>
+        body {
+            font-family: 'Palatino Linotype', 'Book Antiqua', Palatino, serif;
+            line-height: 1.6;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            color: #333;
+            font-size: 18px;
+        }
+        header {
+            margin-bottom: 2rem;
+            border-bottom: 1px solid #eaecef;
+        }
+        .site-title {
+            font-family: 'Palatino Linotype', 'Book Antiqua', Palatino, serif;
+            font-size: 2em;
+            margin-bottom: 0.5em;
+        }
+        nav ul {
+            display: flex;
+            list-style: none;
+            padding: 0;
+            margin: 1rem 0;
+        }
+        nav ul li {
+            margin-right: 1.5rem;
+        }
+        nav ul li a {
+            text-decoration: none;
+            color: #0366d6;
+            font-weight: 600;
+        }
+        nav ul li a:hover {
+            text-decoration: underline;
+        }
+        .container {
+            width: 100%;
+            max-width: 800px;
+        }
+        h1 {
+            font-family: 'Palatino Linotype', 'Book Antiqua', Palatino, serif;
+            font-size: 2.4em;
+            margin-bottom: 0.5em;
+            line-height: 1.2;
+        }
+        h2 {
+            font-family: 'Palatino Linotype', 'Book Antiqua', Palatino, serif;
+            font-size: 1.8em;
+            margin-top: 1.5em;
+            margin-bottom: 0.75em;
+            border-bottom: 1px solid #eaecef;
+            padding-bottom: 0.3em;
+        }
+        h3 {
+            font-family: 'Palatino Linotype', 'Book Antiqua', Palatino, serif;
+            font-size: 1.5em;
+            margin-top: 1.2em;
+            margin-bottom: 0.6em;
+        }
+        h4 {
+            font-family: 'Palatino Linotype', 'Book Antiqua', Palatino, serif;
+            font-size: 1.2em;
+            margin-top: 1em;
+            margin-bottom: 0.5em;
+        }
+        p {
+            margin: 1em 0;
+        }
+        code {
+            font-family: Consolas, Monaco, 'Andale Mono', 'Ubuntu Mono', monospace;
+            background: #f6f8fa;
+            padding: 0.2em 0.4em;
+            border-radius: 3px;
+            font-size: 0.9em;
+        }
+        pre {
+            background: #f6f8fa;
+            padding: 16px;
+            border-radius: 6px;
+            overflow: auto;
+            font-size: 0.9em;
+        }
+        blockquote {
+            margin: 1em 0;
+            padding: 0 1em;
+            color: #6a737d;
+            border-left: 0.25em solid #dfe2e5;
+        }
+        img {
+            max-width: 100%;
+            height: auto;
+            display: block;
+            margin: 1.5em auto;
+        }
+        .meta {
+            color: #6a737d;
+            font-size: 0.9em;
+            margin-bottom: 2em;
+        }
+        .post-meta {
+            color: #6a737d;
+            font-size: 0.9em;
+            margin-bottom: 2em;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        /* SY Profile specific styling - green tint */
+        .label {
+            background-color: #e6f4ea;
+            color: #137333;
+            padding: 0.2em 0.6em;
+            border-radius: 3px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+        .figure-caption {
+            text-align: center;
+            color: #666;
+            font-size: 0.9em;
+            margin-top: -1em;
+            margin-bottom: 2em;
+        }
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin: 1.5em 0;
+        }
+        th, td {
+            border: 1px solid #dfe2e5;
+            padding: 8px 12px;
+            text-align: left;
+        }
+        th {
+            background-color: #f6f8fa;
+        }
+        tr:nth-child(even) {
+            background-color: #f6f8fa;
+        }
+        #table-of-contents {
+            background-color: #f0f7f0;
+            padding: 1.5rem;
+            border-radius: 5px;
+            margin: 2rem 0;
+            border-left: 4px solid #137333;
+        }
+        #table-of-contents h3 {
+            margin-top: 0;
+            margin-bottom: 1rem;
+            color: #137333;
+        }
+        #table-of-contents ol, #table-of-contents ul {
+            margin-bottom: 0;
+        }
+        #table-of-contents a {
+            text-decoration: none;
+            color: #0366d6;
+        }
+        #table-of-contents a:hover {
+            text-decoration: underline;
+        }
+        .post-content {
+            margin-top: 2rem;
+        }
+        .paper-entry {
+            margin-bottom: 2.5rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid #eaecef;
+        }
+        .paper-entry:last-child {
+            border-bottom: none;
+        }
+        .paper-title {
+            font-size: 1.3em;
+            margin-bottom: 0.5em;
+        }
+        .paper-title a {
+            color: #0366d6;
+            text-decoration: none;
+        }
+        .paper-title a:hover {
+            text-decoration: underline;
+        }
+        .paper-meta {
+            color: #6a737d;
+            font-size: 0.9em;
+            margin-bottom: 1em;
+        }
+        .paper-topics {
+            display: inline-flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+        /* SY Profile topic tags - green tint */
+        .topic-tag {
+            background-color: #e6f4ea;
+            color: #137333;
+            padding: 0.2em 0.6em;
+            border-radius: 3px;
+            font-size: 0.85em;
+        }
+        footer {
+            margin-top: 3rem;
+            padding-top: 1rem;
+            border-top: 1px solid #eaecef;
+            font-size: 0.9em;
+            color: #6a737d;
+        }
+        @media (max-width: 768px) {
+            body {
+                padding: 15px;
+            }
+            h1 {
+                font-size: 2em;
+            }
+            h2 {
+                font-size: 1.6em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1 class="site-title">Beren's Blog</h1>
+            <nav>
+                <ul>
+                  <li><a href="../index.html">Home</a></li>
+                  <li><a href="../blog.html">Blog</a></li>
+                  <li><a href="../gallery.html">Gallery</a></li>
+                  <li><a href="../about.html">About</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <article class="blog-post">
+            <h2 class="post-title">SY眼动LLM研究日报</h2>
+            <div class="post-meta">
+                <span class="date">December 29, 2026</span>
+                <span class="author">SY</span>
+                <span class="label">眼动LLM研究</span>
+            </div>
+
+            <div id="table-of-contents">
+              <h3>目录</h3>
+              <ol>
+                <li><a href="#daily-concept">每日概念</a></li>
+                <li><a href="#papers">论文摘要</a></li>
+                <li><a href="#references">参考链接</a></li>
+              </ol>
+            </div>
+
+            <div class="post-content">
+                <p>以下是 2026年12月29日 精选的眼动追踪与LLM交叉研究论文摘要。</p>
+
+                <h2 id="daily-concept">每日概念: Gaze-based intention recognition</h2>
+                <p>1. <strong>概念定义</strong><br>
+ Gaze-based intention recognition是指通过分析用户的视觉注视点（gaze）数据来推断用户意图的技术。这种技术通常结合眼动追踪（eye-tracking）和机器学习（ML）方法，以实现无语言交互的用户意图识别。</p>
+
+<p>2. <strong>核心原理</strong><br>
+ Gaze-based intention recognition的核心在于利用眼动追踪设备收集的注视数据，结合机器学习算法来建模用户意图。具体来说，通过记录用户在交互过程中的注视时间、注视位置和注视模式，可以构建特征向量。这些特征向量随后被输入到机器学习模型中，如支持向量机（SVM）或深度神经网络（DNN），以预测用户的意图。数学表达式可以表示为：<br>
+ \[<br>
+   \text{Intention} = f(\text{Gaze Data}, \text{Model Parameters})<br>
+   \]<br>
+ 其中，\( f \) 是一个从注视数据到意图的映射函数，通常由机器学习模型实现。</p>
+
+<p>3. <strong>研究意义</strong><br>
+ 在AI研究中，gaze-based intention recognition具有重要的意义和应用价值。它为开发更自然、更直观的人机交互界面提供了新的途径。在眼动追踪与语言模型（LLM）的交叉领域，这种技术可以帮助构建更加智能的对话系统，实现非语言的用户意图理解，从而提升交互体验和系统效率。</p>
+
+<p>4. <strong>关键洞见</strong><br>
+ 一个值得记住的要点是，gaze-based intention recognition的成功依赖于高质量的眼动追踪数据和强大的机器学习模型。准确捕捉用户的注视行为，并从中提取有效的特征，对于提高意图识别的准确性至关重要。</p>
+
+                <h2 id="papers">论文摘要</h2>
+
+                <div class="paper-entry" id="paper-1">
+                    <h3 class="paper-title">
+                        <a href="https://arxiv.org/pdf/2612.38397v1" target="_blank">Circular Gaze Keyboard with LLM-Assisted Text Entry in Virtual Reality</a>
+                    </h3>
+                    <div class="paper-meta">
+                        <strong>作者:</strong> Mingyue Tang, Chang Lu, Aiden Wefel et al.<br>
+                        <strong>arXiv:</strong> <a href="https://arxiv.org/abs/2612.38397v1" target="_blank">2612.38397v1</a>
+                    </div>
+                    <div class="paper-topics">
+                    </div>
+
+                    <h4>摘要</h4>
+                    <p>1. <strong>研究问题</strong><br>
+ 这篇论文旨在解决在虚拟现实环境中，基于眼动追踪的文本输入问题。核心研究问题是如何设计一种既适应眼动追踪的精度限制，又能有效减少视觉干扰的键盘布局，并利用语言模型来提高文本输入的准确性。</p>
+
+<p>2. <strong>研究定位</strong><br>
+ 该研究填补了眼动追踪在虚拟现实文本输入中的空白，特别是针对传统QWERTY键盘布局的不足。它结合了眼动追踪和语言模型（LLM）的应用，为虚拟现实中的无声、免手操作文本输入提供了一种新的解决方案。</p>
+
+<p>3. <strong>核心贡献</strong><br>
+ 论文的主要贡献是提出了GazeSwipe，这是一种新的眼动追踪键盘布局和LLM辅助的文本解码方法。该方法通过环形布局减少视觉干扰，并利用LLM来处理输入中的歧义，显著提高了文本输入的准确性。</p>
+
+<p>4. <strong>方法概述</strong><br>
+ GazeSwipe通过将26个字母分布在15个环形排列的键上，降低了视觉复杂度和用户所需的精度。它使用一个前瞻式LLM解码器，在确认每个单词前预测两个单词，以解决由于共享键导致的歧义。</p>
+
+<p>5. <strong>局限与不足</strong><br>
+ 该方法的一个潜在局限性是，LLM解码器可能需要更多的计算资源，尤其是在资源受限的虚拟现实环境中。此外，对于某些用户，可能需要时间来适应新的键盘布局。</p>
+
+<p>6. <strong>评价与思考</strong><br>
+ GazeSwipe在提高虚拟现实文本输入效率方面具有显著潜力。其创新性的键盘布局和LLM辅助解码为XR文本输入提供了一种高效的方法。然而，实际应用中可能需要进一步优化以适应不同用户的需求和设备限制。</p>
+                </div>
+
+                <hr>
+
+                <h3 id="references">参考链接</h3>
+                <ul>
+                    <li><a href="https://arxiv.org/abs/2612.38397v1" target="_blank">Circular Gaze Keyboard with LLM-Assisted Text Entry in Virtual Reality</a></li>
+                </ul>
+
+                <p><em>欢迎讨论和反馈。感谢阅读!</em></p>
+            </div>
+        </article>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 SY. All rights reserved. | Gaze/LLM Research Daily Review</p>
+        </div>
+    </footer>
+</body>
+</html>
